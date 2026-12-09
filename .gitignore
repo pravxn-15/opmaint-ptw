@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Temporary database test files
+backend/test-pg.js
+backend/test-prisma.js
+
+# OS files
+.DS_Store
+Thumbs.db

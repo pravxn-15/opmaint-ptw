@@ -3,23 +3,29 @@ import cors from "cors";
 import dotenv from "dotenv";
 import prisma from "./config/db";
 import authRoutes from "./routes/authRoutes";
+import permitRoutes from "./routes/permitRoutes";
+import dashboardRoutes from "./routes/dashboardRoutes";
+import adminUserRoutes from "./routes/adminUserRoutes";
 
 dotenv.config();
 
 const app = express();
 
-app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173",
-}));
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+  })
+);
 
 app.use(express.json());
-
+// Health check
 app.get("/", (_req, res) => {
   res.json({
     message: "Opmaint PTW API is running",
   });
 });
 
+// Database health check
 app.get("/api/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -36,9 +42,14 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
-
+// API routes
 app.use("/api/auth", authRoutes);
+app.use("/api/permits", permitRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/admin/users", adminUserRoutes);
+
+// Start server
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
