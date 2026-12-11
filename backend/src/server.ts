@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -18,19 +19,27 @@ const allowedOrigins = [
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS blocked: ${origin}`));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
 app.use(express.json());
-// Health check
+
 app.get("/", (_req, res) => {
   res.json({
     message: "Opmaint PTW API is running",
   });
 });
 
-// Database health check
 app.get("/api/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -47,13 +56,11 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 
-// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/permits", permitRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin/users", adminUserRoutes);
 
-// Start server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
